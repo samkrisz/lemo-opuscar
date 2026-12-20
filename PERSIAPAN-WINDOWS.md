@@ -38,7 +38,7 @@ Panduan ini bertahap. **Setiap tahap punya indikator lulus.** Jangan lanjut ke t
 | `playwright-core` ^1.63, `three` ^0.170 (npm) | `setup.sh deps` | ±350 MB (seluruh tier core) | **Wajib** |
 | Chromium headless-shell (perender) | `setup.sh deps` (via `playwright-core/cli.js install chromium-headless-shell`) | termasuk di atas | **Wajib** |
 | `.venv` Python core: numpy, scipy, soundfile, soxr, pillow, fonttools | `setup.sh deps` | termasuk di atas | **Wajib** (mix, contact sheet, subtitle) |
-| Font IM Fell English (OFL) | Diunduh agen ke folder proyek saat produksi (sumbernya sama dengan `styles/woodcut/demo/tools/fonts.sh`: `raw.githubusercontent.com/google/fonts`) | kecil | Untuk produksi; **tidak perlu** untuk uji foto |
+| Font IM Fell English (OFL), 3 file `.ttf` | `sh styles/woodcut/demo/tools/fonts.sh` (dari `raw.githubusercontent.com/google/fonts`, commit terkunci) ke `styles/woodcut/demo/fonts/`. File `.ttf` di sana di-*ignore* git, jadi tidak mengubah file yang dilacak | ±0,6 MB | **Wajib**, juga untuk semua mode uji: 📘 `main.js` baris 4 menunggu `document.fonts.load` sebelum `?test=` dijalankan |
 | Tier voice: kokoro-onnx, edge-tts, faster-whisper + model Kokoro | `setup.sh deps voice` | ±0,55 GB + Whisper (±480 MB untuk model `small`, multibahasa) | Hanya jika ada narasi |
 | Tier music: numba | `setup.sh deps music` | ±140 MB | Hanya jika skor memakai `pluck.py` |
 | Pustaka sampel instrumen | diunduh otomatis oleh `core/audio/sampler.py` saat skor dirender | 70–400 MB per pustaka | Saat produksi (skor) |
@@ -264,7 +264,15 @@ node core/render/still.mjs styles/woodcut/demo 1.3 --q test=spark --out films/_c
 
 - exit tanpa error;
 - file `films/_cek/spark_1.3.jpg` ada;
-- isinya bintang oranye di atas cetakan hitam di kertas krem, **mirip** dengan `styles/woodcut/demo/stills/engine_example.jpg`.
+- isinya **mirip** dengan `styles/woodcut/demo/stills/engine_example.jpg`: cetakan hitam bertekstur, bintang empat sudut oranye-terakota dengan goresan ukiran di tengah, sinar krem yang diukir di sekelilingnya, dan satu goresan krem melengkung di kanan bawah.
+
+**Prasyarat: font demo.** 📘 `main.js` memuat font IM Fell English (`document.fonts.load`) **sebelum** mode `?test=` mana pun dijalankan, dan font tidak disimpan di git. Tanpa font, perintah di atas berhenti dengan `[page] font file missing: …IMFellEnglish.ttf (404)` dan `[pageerror] A network error occurred.`, tanpa menulis gambar. Jalankan dulu sekali:
+
+```bash
+sh styles/woodcut/demo/tools/fonts.sh
+```
+
+Skrip resmi repo ini (langkah pertama `build.sh`) mengunduh 3 file `.ttf` ke `styles/woodcut/demo/fonts/`. 📘 `.gitignore` mengabaikan `styles/*/demo/fonts/**/*.ttf`, jadi `git status --short` tetap kosong.
 
 Selalu sertakan `--out`. Tanpa itu, 📘 `still.mjs` menulis ke `styles/woodcut/demo/stills/`, dan kita tidak boleh menulis ke `styles/`.
 
@@ -402,5 +410,5 @@ Isi tabel ini, lalu kirimkan ke saya bersama `lembar-uji.jpg` jika Anda mau saya
 | Cek suara bahasa Indonesia | `asr_check.py … --lang id` | Ada narasi bahasa Indonesia (belum teruji) |
 | Senar petik | `setup.sh deps music` | Skor memakai `pluck.py` |
 | Sampel instrumen | otomatis oleh `sampler.py`, atau `sampler.py --need mix.py` di awal `build.sh` | Skor dirender |
-| Font IM Fell English | Diunduh ke `fonts/` di folder proyek film. Jangan jalankan `fonts.sh` demo, karena skrip itu menulis ke `styles/` (📘 `AGENTS.md`: *never build inside `styles/`*). | Caption dan judul film |
+| Font film | Font untuk film Anda sendiri disalin atau diunduh ke `fonts/` di folder proyek film. (Font demo di `styles/woodcut/demo/fonts/` hanya untuk menjalankan demo dan mode ujinya, lihat 4.6.) | Caption dan judul film |
 | Model matting | — | Tidak dibutuhkan Woodcut |
