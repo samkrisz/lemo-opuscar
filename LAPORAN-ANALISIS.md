@@ -403,7 +403,7 @@ Setiap film adalah folder berisi `index.html` yang mengekspos variabel global be
 **Bahasa Indonesia tidak didukung secara resmi.** Yang ada di kode:
 
 - **`tts_zh.py` mungkin bisa membaca bahasa Indonesia.** Docstring-nya menyebut edge-tts "*reads other languages too*", dan nama `voice` diteruskan apa adanya, jadi suara edge-tts `id-ID-…` secara teknis bisa dipakai. Ini belum diuji.
-- **`asr_check.py` belum siap untuk bahasa Indonesia.** Pilihannya hanya `en|zh|ja|ko|auto`. Dalam mode `auto`, teks Latin non-CJK dianggap `en`, sehingga Whisper diminta mendengar bahasa Inggris dengan model default `base.en` yang khusus bahasa Inggris. Untuk narasi bahasa Indonesia, pemeriksaan suara ini kemungkinan gagal. Agen perlu memakai cara cek lain, misalnya model Whisper multibahasa langsung.
+- **`asr_check.py` harus dijalankan dengan `--lang id`.** Dalam mode `auto` (default), teks Latin non-CJK dianggap `en`, sehingga Whisper memakai model khusus bahasa Inggris `base.en` dan pengecekan narasi Indonesia akan gagal. Kalau `--lang id` diberikan eksplisit, kodenya memakai model multibahasa `small`, meneruskan `language='id'` ke Whisper, dan membandingkan kata per kata. *(Koreksi: versi awal laporan ini menyebut pengecekan ini kemungkinan gagal.)* Angka mungkin tetap bermasalah, karena normalisasi angkanya berbahasa Inggris; field `asr` per baris bisa dipakai untuk menimpa teks yang diharapkan. Semua ini belum diuji.
 
 ---
 
