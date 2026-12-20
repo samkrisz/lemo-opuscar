@@ -187,17 +187,17 @@ node -e 'const v = p => JSON.parse(require("fs").readFileSync("node_modules/" + 
 #### 4.3 FFmpeg: codec dan filter yang dipakai repo
 
 ```bash
-ffmpeg -hide_banner -encoders | grep -E ' libx264 | aac '
+ffmpeg -hide_banner -encoders | awk '{print $2}' | grep -xE 'libx264|aac' | sort | tr '\n' ' '; echo; ffmpeg -hide_banner -filters | awk '{print $2}' | grep -xE 'loudnorm|alimiter|ebur128|noise|setparams|apad|aresample|volume' | sort | tr '\n' ' '; echo
 ```
 
-```bash
-ffmpeg -hide_banner -filters | grep -wE 'loudnorm|alimiter|ebur128|noise|setparams|apad|aresample|volume' | wc -l
+**Lulus:** tepat dua baris:
+
+```
+aac libx264
+alimiter apad aresample ebur128 loudnorm noise setparams volume
 ```
 
-**Lulus:**
-
-- perintah pertama menampilkan **dua baris**, `libx264` dan `aac`;
-- perintah kedua mencetak **8**.
+*(Koreksi: versi awal panduan ini memakai `grep -w … | wc -l` dengan target 8. Cara itu salah, karena kata seperti `noise` dan `volume` juga muncul di deskripsi filter lain; hasilnya 19, bukan 8. Perintah di atas mencocokkan **nama** encoder dan filter saja, dan sudah diuji.)*
 
 **Jika gagal:** build FFmpeg Anda tidak lengkap. Pakai build "full"/"essentials" yang menyertakan `libx264`.
 
