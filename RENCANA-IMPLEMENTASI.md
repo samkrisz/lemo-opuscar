@@ -74,7 +74,7 @@ Penting untuk kedua style ini: `gen_image.py` menerima gambar apa pun sebagai `-
 | Ekspresi/emosi | Dari foto yang tersedia | Dari foto yang tersedia | Dari foto yang tersedia | Dari foto yang tersedia | Bisa diminta per gambar |
 | Lip-sync | Tidak | Tidak | Tidak | Tidak | Tidak didokumentasikan untuk gambar generator *(lip-sync di repo hanya untuk karakter kode: `scifi-toon`, `cel-anime-80s`)* |
 | Kerja per foto | Atur `rect`, level `black/white/gamma`, kerapatan `sp` | Masker dan lapisan potongan per foto (lihat `prep.py`); "*keep 2.5D moves small enough that the fill is barely seen*" | Crop dan parameter Redraw | Crop, gerak | Prompt, pemeriksaan, keying hijau (`#00FF00`) |
-| Risiko utama | Filter **belum pernah dipakai pada foto nyata di demo**. Demo memakainya pada *sculpt* tangan (`hands.js`). | Foto bergrup memecah lapisan ("*Shear in the photograph space*") | Close-up rig terlihat seperti manekin (STYLE.md §6) | Nada jenaka mungkin tidak "sinematik" | Kemiripan, kebijakan penyedia gambar, foto dikirim ke layanan luar |
+| Risiko utama | Hasil bergantung pada pencahayaan dan kontras foto. *(Koreksi: filter **sudah** diuji pada foto potret CC0 nyata, `styles/woodcut/demo/stills/frame_filter.jpg`; wajah tetap dikenali pada foto berkontras tinggi berlatar gelap. Foto yang datar atau gelap belum teruji.)* | Foto bergrup memecah lapisan ("*Shear in the photograph space*") | Close-up rig terlihat seperti manekin (STYLE.md §6) | Nada jenaka mungkin tidak "sinematik" | Kemiripan, kebijakan penyedia gambar, foto dikirim ke layanan luar |
 
 ---
 
@@ -164,7 +164,7 @@ Tanpa satu pun dari ketiganya, film style ✦ tidak bisa dimulai. Agen dilarang 
 ### 5.3 Batasan teknis
 
 1. **Foto tidak bergerak sendiri.** Tidak ada animasi wajah, lip-sync dari foto, atau video generation.
-2. **Resolusi.** Output default 1920×1080 @24 fps. Area cetak Woodcut 1848×912 (`DEMO.md`). Caption News menetapkan "*photos ≤ 1:1 of their source*". *Turunan:* foto sebaiknya minimal ±1850 px di sisi panjang bagian yang dipakai, supaya tidak diperbesar.
+2. **Resolusi.** Output default 1920×1080 @24 fps. Area cetak Woodcut 1848×912 (`DEMO.md`). Caption News menetapkan "*photos ≤ 1:1 of their source*". Filter Woodcut menganalisis foto pada resolusi `rect ÷ res` (default `res` 3, jadi 640×360 untuk satu layar penuh) dan memotongnya *cover-fit* ke 16:9 (`engine/filter.js`). *Turunan:* foto ≥1280 px di sisi panjang sudah cukup untuk filter; foto lebih besar hanya berguna untuk crop atau close-up. *(Koreksi: versi awal menyebut ±1850 px.)*
 3. **ffmpeg 7+ wajib.** Ubuntu 24.04 (dan sesi cloud ini: 6.1.1) terlalu lama.
 4. **GPU.** Ketiga kandidat utama memakai WebGL2. Tanpa GPU: `LEMO_ANGLE=swiftshader` (lambat). Repo dikembangkan di macOS Apple silicon; "*Linux should work*".
 5. **Bahasa Indonesia** (belum diuji, lihat `LAPORAN-ANALISIS.md §4.4`):
@@ -217,7 +217,7 @@ Workflow mengikuti `AGENTS.md` (Workflow 1–6) dan `DIRECTOR.md`, dikonkretkan 
 2. **Wajah konsisten secara alami.** Setiap pelat berasal dari foto Anda sendiri; tidak ada generator yang bisa "mengubah wajah".
 3. **Ketergantungan paling sedikit.** Tanpa Codex, tanpa model matting, tanpa paket tambahan ("*imports only `/core/lib.js`*"). Pemrosesan foto lokal.
 4. **Terlihat sinematik.** Pengukiran *live*, transisi cetak kertas, palet suara (senar rendah, perkusi kayu, timpani, keheningan sebagai alat), dan caption letterpress yang tidak menutupi gambar.
-5. **Risikonya bisa diuji murah.** `woodcutFilter` belum pernah dipakai pada foto nyata di demo, jadi tahap 6 (style frame pada 1–2 foto) menjadi gate sebelum token dan waktu terpakai untuk produksi penuh.
+5. **Risikonya bisa diuji murah.** `woodcutFilter` sudah teruji pada satu foto potret CC0 (`stills/frame_filter.jpg`), tetapi belum pada foto Anda, jadi tahap 6 (style frame pada 1–2 foto) menjadi gate sebelum token dan waktu terpakai untuk produksi penuh.
 
 **Spesifikasi uji yang disarankan** *(turunan)*:
 
@@ -246,7 +246,7 @@ Pilih ini jika Anda menginginkan tokoh yang berakting. Syaratnya Codex CLI atau 
 ### A. Materi (dari Anda)
 
 - [ ] **5–7 foto** dengan Anda sebagai subjek. Variasikan jarak (close-up wajah, setengah badan, seluruh badan dengan latar) dan momen (urutan waktu cocok untuk "a life in plates").
-- [ ] **Kualitas foto** *(turunan)*: sisi panjang bagian yang dipakai minimal ±1850 px; wajah terang dengan kontras jelas, karena filter memakai luminans; hindari foto sangat gelap atau buram.
+- [ ] **Kualitas foto** *(turunan)*: sisi panjang minimal ±1280 px (lihat §5.3 butir 2); wajah terang dengan kontras jelas, karena filter memakai luminans; hindari foto sangat gelap atau buram.
 - [ ] **Hak dan izin.** Foto milik Anda; izin dari orang lain yang tampak di foto.
 - [ ] **Catatan per foto**: tahun, tempat, peristiwa singkat (untuk cerita dan caption).
 - [ ] **Keputusan suara**: tanpa narasi (disarankan untuk uji pertama), rekaman suara Anda sendiri (WAV), atau TTS edge-tts bahasa Indonesia (eksperimen, online).
