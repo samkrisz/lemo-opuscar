@@ -319,7 +319,7 @@ Kriteria foto *(turunan dari cara kerja filter dan contoh resmi)*:
 - satu orang (Anda), wajah jelas, lebih baik setengah badan atau close-up;
 - lanskap 16:9, atau foto dengan wajah di tengah;
 - pencahayaan dari samping dengan kontras jelas; latar gelap atau polos paling baik (seperti contoh resmi);
-- sisi panjang ≥ 1280 px; JPG atau PNG.
+- JPG atau PNG. Resolusinya cukup selama bagian 16:9 yang terpakai berukuran minimal ±640×360 px, karena 📘 `filter.js` (baris 24–25) membaca foto dalam kisi 640×360. Sebagai contoh, foto WhatsApp 945×1051 sudah cukup. File HEIC harus diubah ke JPG dulu.
 
 ```bash
 mkdir -p films/uji-foto/out
@@ -357,7 +357,7 @@ done
 node core/render/still.mjs styles/woodcut/demo 1.0 --q 'test=filter&img=../../../films/uji-foto/foto1.jpg&mode=block' --out films/uji-foto/out --prefix block_
 ```
 
-**Lulus:** 5 file baru `v_*_1.0.jpg` dan `block_1.0.jpg`.
+**Lulus:** 4 file baru `v_*_1.0.jpg` dan 1 file `block_1.0.jpg`.
 
 #### 5.4 Lembar perbandingan
 
